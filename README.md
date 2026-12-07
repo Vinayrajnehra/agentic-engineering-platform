@@ -2,6 +2,9 @@
 
 A runnable prototype that transforms a software requirement into reviewable engineering outputs. It demonstrates requirement understanding, dependency-aware task execution, parallel analysis, brownfield codebase reasoning, artifact generation, validation and a human approval gate.
 
+## Assignment fit
+This repository implements a working prototype for the interview assignment, including the mandatory URL-shortener use case. It is a **partial match, not a fully autonomous or production-ready engineering system**: planning and several outputs are deterministic templates, brownfield analysis is read-only and Python-only, and the workflow does not execute generated code or tests. See [docs/assignment_compliance.md](docs/assignment_compliance.md) for a criterion-by-criterion assessment, code evidence, and remaining gaps.
+
 ## Stack
 Python 3.11+, FastAPI, SQLite, Pydantic, pytest, Docker and GitHub Actions. Agents are deterministic, so the demo runs without an API key.
 
