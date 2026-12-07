@@ -1,0 +1,14 @@
+flowchart TD
+A[Requirement] --> B[Requirement Agent] --> C[Task Planner]
+C --> D[Architecture Agent]
+C --> E[Codebase Agent]
+C --> F[Security Agent]
+D --> G[Implementation and API contract]
+E --> G
+G --> H[Testing]
+F --> I[Risk review]
+H --> J[Documentation]
+I --> J
+J --> K{Human approval}
+K -->|Approved| L[Manual PR or release]
+K -->|Changes requested| G
