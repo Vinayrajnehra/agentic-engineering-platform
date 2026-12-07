@@ -1,14 +1,16 @@
 flowchart TD
-A[Requirement] --> B[Requirement Agent] --> C[Task Planner]
-C --> D[Architecture Agent]
-C --> E[Codebase Agent]
-C --> F[Security Agent]
-D --> G[Implementation and API contract]
-E --> G
-G --> H[Testing]
-F --> I[Risk review]
-H --> J[Documentation]
-I --> J
-J --> K{Human approval}
-K -->|Approved| L[Manual PR or release]
-K -->|Changes requested| G
+A[Software requirement] --> B[T1: normalize requirements]
+B --> C[T2: Python AST codebase analysis]
+B --> D[T3: architecture and API design]
+C --> E[T4: generate URL-shortener reference implementation and API contract]
+D --> E
+D --> F[T6: security and reliability review]
+E --> G[T5: generate test cases and validation strategy]
+G --> H[T7: engineering summary]
+F --> H
+H --> I{Human decision}
+I --> J[Decision recorded; no automatic merge or deployment]
+B -. If ambiguous, block implementation until answers are submitted .-> K[Clarification endpoint]
+
+%% The task DAG and generated code, API contract, test cases, and risk checklist
+%% are deterministic templates; generated tests and code are not executed.
