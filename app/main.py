@@ -27,6 +27,10 @@ class ApprovalInput(BaseModel):
     comments: str = Field(default="", max_length=2000)
 
 
+class ClarificationInput(BaseModel):
+    answers: dict[str, str]
+
+
 @app.get("/health")
 def health():
     return {"status": "healthy"}
@@ -50,5 +54,11 @@ def get_workflow(workflow_id: str):
 @app.post("/workflows/{workflow_id}/approval")
 def approve_workflow(workflow_id: str, body: ApprovalInput):
     return orchestrator.approve(workflow_id, body.decision, body.reviewer, body.comments)
+
+
+@app.post("/workflows/{workflow_id}/clarifications")
+def clarify_workflow(workflow_id: str, body: ClarificationInput):
+    return orchestrator.clarify(workflow_id, body.answers)
+
 
 app.include_router(router)

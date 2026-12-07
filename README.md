@@ -1,9 +1,9 @@
-# Agentic Engineering Platform — Python prototype
+# Agentic Engineering Platform
 
-A runnable prototype that turns a software requirement into reviewable engineering artifacts. It demonstrates requirement understanding, task decomposition, concurrent agent analysis, artifact generation, validation guidance and human approval.
+A runnable prototype that transforms a software requirement into reviewable engineering outputs. It demonstrates requirement understanding, dependency-aware task execution, parallel analysis, brownfield codebase reasoning, artifact generation, validation and a human approval gate.
 
 ## Stack
-Python 3.11+, FastAPI, SQLite, Pydantic, pytest, Docker and GitHub Actions. Agents are deterministic so the demo runs without an API key; the architecture is ready for an LLM-backed agent implementation.
+Python 3.11+, FastAPI, SQLite, Pydantic, pytest, Docker and GitHub Actions. Agents are deterministic, so the demo runs without an API key.
 
 ## Run locally
 ```bash
@@ -31,7 +31,21 @@ curl http://127.0.0.1:8000/api/v1/analytics/<short_code>
 curl -X POST http://127.0.0.1:8000/workflows -H 'Content-Type: application/json' -d '{"requirement":"Build a scalable URL shortener service with APIs, persistence and analytics","scenario":"greenfield"}'
 curl -X POST http://127.0.0.1:8000/workflows/<workflow_id>/approval -H 'Content-Type: application/json' -d '{"decision":"approve","reviewer":"Engineering Lead","comments":"Approved"}'
 ```
-Artifacts are written to generated/<workflow_id>/. Use scenario=ambiguous to see clarification questions. For brownfield, provide repo_path.
+Tasks execute as a dependency graph: repository inspection and architecture design run in parallel, implementation follows both, and tests and risk review run before the final summary. The execution trace records each wave and any recovery.
+
+Artifacts are written to `generated/<workflow_id>/`. Each completed run includes requirement analysis, architecture and data flows, repository analysis, a runnable URL-shortener implementation, an OpenAPI contract, unit/integration test cases, example scenarios, a validation strategy and an engineering summary.
+
+For brownfield analysis, supply the repository path:
+```bash
+curl -X POST http://127.0.0.1:8000/workflows -H 'Content-Type: application/json' -d '{"requirement":"Add click analytics to the existing URL shortener service","scenario":"brownfield","repo_path":"C:/path/to/repository"}'
+```
+The analyzer parses Python source without executing it and reports impacted modules, API routes, and database calls. For this repository, a representative flow is `GET /{code}` → `db.lookup` → `db.click`, while the analytics API calls `db.stats`.
+
+Use `scenario=ambiguous` to pause implementation and receive clarification questions. Submit one non-empty answer per question to resume the same workflow:
+```bash
+curl -X POST http://127.0.0.1:8000/workflows/<workflow_id>/clarifications -H 'Content-Type: application/json' -d '{"answers":{"<question 1>":"<answer>","<question 2>":"<answer>","<question 3>":"<answer>"}}'
+```
+Approval is only available after successful generation and validation. Approval records a human decision; it does not merge or deploy changes.
 
 ## Docker
 ```bash
@@ -51,5 +65,5 @@ git push -u origin main
 ```
 Do not commit credentials or confidential data.
 
-## Honest scope
-This is a complete runnable prototype, not a production autonomous coding agent. The agents use deterministic logic rather than an LLM; brownfield analysis inventories files but does not perform semantic reasoning or patch arbitrary repositories; the workflow does not execute generated code or deploy. Review docs/architecture.md and docs/risk_assessment.md before presenting it.
+## Scope and limitations
+This is a runnable, review-oriented prototype, not an unrestricted autonomous coding agent. Agents use deterministic logic rather than an LLM. Brownfield analysis is read-only static analysis of Python files; it does not execute repository code or patch arbitrary repositories. The workflow does not execute generated code, run the test suite automatically, merge changes or deploy. Workflow state is in memory; generated artifacts are persisted on disk. SQLite is for local demonstration, not production-scale writes. Review [docs/architecture.md](docs/architecture.md) and [docs/risk_assessment.md](docs/risk_assessment.md) before presenting or extending the prototype.
